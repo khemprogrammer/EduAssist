@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - EduAssist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="contact.css">
+</head>
+
+<body>
+    <!-- Navbar Placeholder -->
+    <div id="navbar-placeholder"></div>
+
+    <main>
+        <section class="contact-hero">
+            <div class="container">
+                <h1>Get in Touch with EduAssist</h1>
+                <p>We're here to help you 24/7. Connect with us anytime!</p>
+            </div>
+        </section>
+
+        <section class="contact-content">
+            <div class="container">
+                <div class="contact-info">
+                    <h2>Connect with Us</h2>
+                    <p>EduAssist is dedicated to providing continuous support to our students. We understand that
+                        questions and needs can arise at any time, which is why our team is available 24 hours a day to
+                        ensure you always have the help you need.</p>
+                    <p>Whether you have a query about your assignments, need clarification on a topic, or require
+                        technical assistance, our experts are just a message away. Your academic success is our
+                        priority, and we are committed to being there for you, around the clock.</p>
+
+                    <div class="whatsapp-button">
+                        <a href="https://wa.me/+9779821508997" target="_blank" class="btn btn-whatsapp">
+                            <i class="fab fa-whatsapp" style="padding: 7px;"></i>
+                            Message us on WhatsApp
+                        </a>
+                    </div>
+
+                    <div class="location-info">
+                        <h3>Our Location</h3>
+                        <p>EduAssist Headquarters</p>
+                        <p>Kathmandu, Nepal</p>
+                        <p>Email: info@eduassist.com</p>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h2>Send Us a Message</h2>
+                    <form id="contact-form">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" name="subject">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                    <div id="form-message" style="margin-top: 20px; text-align: center;"></div>
+                </div>
+            </div>
+        </section>
+
+        <script src="search.js"></script>
+        <div class="whatsapp-float">
+            <a href="https://wa.me/+9779821508997" target="_blank">
+                <div class="whatsapp-icon">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <span class="whatsapp-text">Order/Chat on WhatsApp</span>
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer Placeholder -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(function () {
+            $("#navbar-placeholder").load("navbar.html", function () {
+                // Load navbar.js after navbar.html content is loaded
+                const script = document.createElement('script');
+                script.src = 'navbar.js';
+                document.body.appendChild(script);
+            });
+            $("#footer-placeholder").load("footer.html");
+
+            $('#contact-form').on('submit', async function (event) {
+                event.preventDefault();
+
+                const name = $('#name').val();
+                const email = $('#email').val();
+                const subject = $('#subject').val();
+                const message = $('#message').val();
+                const formMessage = $('#form-message');
+
+                try {
+                    const response = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ name, email, subject, message })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        formMessage.text(result.message).css('color', 'green');
+                        $('#contact-form')[0].reset(); // Clear the form
+                    } else {
+                        formMessage.text(result.message).css('color', 'red');
+                    }
+                } catch (error) {
+                    console.error('Error submitting contact form:', error);
+                    formMessage.text('An error occurred. Please try again later.').css('color', 'red');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

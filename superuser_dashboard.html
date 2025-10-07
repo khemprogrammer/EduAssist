@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superuser Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="superuser_dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar Placeholder -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="container">
+        <h1>Superuser Dashboard</h1>
+        <div class="user-data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        <th>Superuser</th>
+                    </tr>
+                </thead>
+                <tbody id="user-table-body">
+                    <!-- User data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="reviews-section">
+            <h2>Customer Reviews</h2>
+            <div class="reviews-container" id="reviews-container">
+                <!-- Reviews will be loaded here -->
+            </div>
+        </div>
+
+        <div class="contact-messages-section">
+            <h2>Contact Messages</h2>
+            <div class="contact-messages-container" id="contact-messages-container">
+                <!-- Contact messages will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Placeholder -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Check if user is superuser, otherwise redirect to login
+        if (localStorage.getItem('isSuperuser') !== 'true') {
+            alert('Access denied. Please log in as a superuser.');
+            window.location.href = '/login.html';
+        }
+
+        // Load navbar and footer
+        $(function(){
+            $("#navbar-placeholder").load("navbar.html", function() {
+                // Load navbar.js after navbar.html content is loaded
+                const script = document.createElement('script');
+                script.src = 'navbar.js';
+                document.body.appendChild(script);
+            });
+            $("#footer-placeholder").load("footer.html");
+        });
+
+        // Fetch user data
+        async function fetchUserData() {
+            try {
+                const isSuperuser = localStorage.getItem('isSuperuser');
+                const response = await fetch('/api/users', {
+                    headers: {
+                        'x-is-superuser': isSuperuser
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const users = await response.json();
+                const tableBody = document.getElementById('user-table-body');
+                tableBody.innerHTML = ''; // Clear existing data
+
+                users.forEach(user => {
+                    const row = tableBody.insertRow();
+                    row.insertCell().textContent = user.id;
+                    row.insertCell().textContent = user.first_name;
+                    row.insertCell().textContent = user.last_name;
+                    row.insertCell().textContent = user.email;
+                    row.insertCell().textContent = user.mobile_number;
+                    row.insertCell().textContent = user.is_superuser ? 'Yes' : 'No';
+                });
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+                alert('Failed to fetch user data.');
+            }
+        }
+
+        // Fetch reviews data
+        async function fetchReviews() {
+            try {
+                const response = await fetch('/api/reviews');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const reviews = await response.json();
+                const reviewsContainer = document.getElementById('reviews-container');
+                reviewsContainer.innerHTML = ''; // Clear existing data
+
+                if (reviews.length === 0) {
+                    reviewsContainer.innerHTML = '<p>No reviews yet.</p>';
+                    return;
+                }
+
+                reviews.forEach(review => {
+                    const reviewCard = document.createElement('div');
+                    reviewCard.classList.add('review-card');
+                    reviewCard.innerHTML = `
+                        <h3>${review.reviewer_name}</h3>
+                        <p>${review.review_message}</p>
+                        <span>${new Date(review.created_at).toLocaleDateString()}</span>
+                    `;
+                    reviewsContainer.appendChild(reviewCard);
+                });
+            } catch (error) {
+                console.error('Error fetching reviews:', error);
+                // Optionally display an error message to the user
+            }
+        }
+
+        // Fetch contact messages data
+        async function fetchContactMessages() {
+            try {
+                const response = await fetch('/api/contact');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const messages = await response.json();
+                const messagesContainer = document.getElementById('contact-messages-container');
+                messagesContainer.innerHTML = ''; // Clear existing data
+
+                if (messages.length === 0) {
+                    messagesContainer.innerHTML = '<p>No contact messages yet.</p>';
+                    return;
+                }
+
+                messages.forEach(message => {
+                    const messageCard = document.createElement('div');
+                    messageCard.classList.add('message-card');
+                    messageCard.innerHTML = `
+                        <h3>${message.name} (${message.email})</h3>
+                        <h4>Subject: ${message.subject || 'N/A'}</h4>
+                        <p>${message.message}</p>
+                        <span>${new Date(message.created_at).toLocaleDateString()}</span>
+                    `;
+                    messagesContainer.appendChild(messageCard);
+                });
+            } catch (error) {
+                console.error('Error fetching contact messages:', error);
+                // Optionally display an error message to the user
+            }
+        }
+
+        fetchUserData();
+        fetchReviews();
+        fetchContactMessages();
+    </script>
+</body>
+</html>

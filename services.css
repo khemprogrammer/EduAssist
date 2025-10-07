@@ -1,0 +1,480 @@
+/* General Body Styles */
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Header Section */
+.hero-services {
+    background-color: #007bff;
+    color: #fff;
+    padding: 80px 0;
+    text-align: center;
+}
+
+.header-section h1 {
+    font-size: 3.5em;
+    margin-bottom: 20px;
+}
+
+.header-section p {
+    font-size: 1.2em;
+    max-width: 700px;
+    margin: 0 auto 40px auto;
+}
+
+.hero-services .order-btn {
+    background-color: #ffc107;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.header-section .btn:hover {
+    background-color: #e0a800;
+}
+
+/* Services Grid Section */
+.service-cards {
+    padding: 80px 150px;
+    background-color: #fff;
+}
+
+.service-cards {
+    display: grid;
+    grid-template-columns: repeat( 3, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.card.card-blue {
+    border-top: 5px solid #007bff;
+}
+
+.card.card-green {
+    border-top: 5px solid #28a745;
+}
+
+.card.card-purple {
+    border-top: 5px solid #6f42c1;
+}
+
+.card.card-red {
+    border-top: 5px solid #dc3545;
+}
+
+.card.card-teal {
+    border-top: 5px solid #20c997;
+}
+
+.card.card-orange {
+    border-top: 5px solid #fd7e14;
+}
+
+.card {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-top: 70px; /* Space for the icon */
+}
+
+.card:hover {
+    transform: translateY(-10px);
+}
+
+.icon-container {
+    position: absolute;
+    top: 30px; /* Adjust to overlap the border */
+    left: 46px;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.icon-container .icon {
+    font-size: 2em;
+    color: #fff;
+}
+
+.icon-container.blue {
+    background-color: #007bff;
+}
+
+.icon-container.green {
+    background-color: #28a745;
+}
+
+.icon-container.purple {
+    background-color: #6f42c1;
+}
+
+.icon-container.orange {
+    background-color: #fd7e14;
+}
+
+.icon-container.teal {
+    background-color: #20c997;
+}
+
+.icon-container.purple {
+    background-color: #6610f2;
+}
+
+.icon-container.red {
+    background-color: #dc3545;
+}
+
+.icon-container.teal {
+    background-color: #17a2b8;
+}
+
+.icon-container.purple {
+    background-color: #e83e8c;
+}
+
+.icon-container.blue {
+    background-color: #007bff;
+}
+
+.icon-container.purple {
+    background-color: #6f42c1;
+}
+
+.service-card-body {
+    padding: 20px;
+    flex-grow: 1;
+    text-align: left;
+}
+
+.service-card-body h2 {
+    font-size: 1.4em;
+    color: #2c3e50;
+    margin: 0;
+    margin-bottom: 10px;
+}
+
+.service-card-body p {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.service-card-body .features-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.service-card-body .features-list li {
+    margin-bottom: 8px;
+    color: #666;
+    position: relative;
+    padding-left: 25px;
+}
+
+.service-card-body .features-list li::before {
+    content: '\f00c'; /* FontAwesome check-circle icon */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    position: absolute;
+    left: 0;
+    color: #28a745; /* Green color for checkmark */
+}
+
+.service-card-footer {
+    padding: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.service-card-footer .price,
+.service-card-footer .order-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.service-card-footer .order-link:hover {
+    color: #0056b3;
+}
+
+/* Why Choose Our Service Section */
+.why-choose-us-section {
+    padding: 80px 0;
+    text-align: center;
+    background-color: white;
+}
+
+.why-choose-us-section h2 {
+    font-size: 2.5em;
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.why-choose-us-section p {
+    font-size: 1.1em;
+    color: #777;
+    margin-bottom: 50px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    padding: 6px 132px;
+}
+
+.feature-item {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateY(-10px);
+}
+
+.feature-item .icon-circle {
+    font-size: 2.5em;
+    color: #007bff;
+    margin-bottom: 20px;
+}
+
+.feature-item h3 {
+    font-size: 1.5em;
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.feature-item p {
+    color: #555;
+}
+
+/* Ready to Get Expert Help Section */
+.cta-section {
+    background-color: #007bff;
+    color: #fff;
+    padding: 60px 0;
+    text-align: center;
+}
+
+.cta-section h2 {
+    color: #fff;
+    font-size: 2.5em;
+    margin-bottom: 15px;
+}
+
+.cta-section p {
+    color: #e9ecef;
+    font-size: 1.1em;
+    margin-bottom: 40px;
+}
+
+.order-btn {
+    margin: 10px;
+    background-color: #ffc107;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.view-pricing-btn{
+    margin: 10px;
+    background-color: #007bff;
+    color: #fff;
+    border-color: white;
+    border-style: solid;
+    padding: 12px 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.cta-section .cta-buttons .order-btn:hover,
+.cta-section .cta-buttons .view-pricing-btn:hover {
+    background-color: #e0a800;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .hero-services {
+        padding: 60px 0;
+    }
+
+    .header-section h1 {
+        font-size: 2.5em;
+    }
+
+    .header-section p {
+        font-size: 1em;
+        margin-bottom: 30px;
+    }
+
+    .service-cards {
+        grid-template-columns: 1fr;
+        padding: 40px 20px;
+    }
+
+    .why-choose-us-section {
+        padding: 60px 0;
+    }
+
+    .why-choose-us-section h2 {
+        font-size: 2em;
+    }
+
+    .why-choose-us-section p {
+        font-size: 1em;
+        margin-bottom: 30px;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+    }
+
+    .cta-section {
+        padding: 40px 0;
+    }
+
+    .cta-section h2 {
+        font-size: 2em;
+    }
+
+    .cta-section p {
+        font-size: 1em;
+    }
+
+    .order-btn, .view-pricing-btn {
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-services {
+        padding: 40px 0;
+    }
+
+    .header-section h1 {
+        font-size: 2em;
+    }
+
+    .header-section p {
+        font-size: 0.9em;
+    }
+
+    .service-cards {
+        padding: 20px 10px;
+    }
+
+    .card {
+        padding-top: 60px;
+    }
+
+    .icon-container {
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .service-card-body h2 {
+        font-size: 1.2em;
+    }
+
+    .service-card-body p {
+        font-size: 0.9em;
+    }
+
+    .service-card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .service-card-footer .order-link {
+        margin-top: 10px;
+    }
+
+    .why-choose-us-section {
+        padding: 40px 0;
+    }
+
+    .why-choose-us-section h2 {
+        font-size: 1.8em;
+    }
+
+    .why-choose-us-section p {
+        font-size: 0.9em;
+    }
+
+    .features-grid {
+        padding: 0 10px;
+    }
+
+    .feature-item h3 {
+        font-size: 1.3em;
+    }
+
+    .feature-item p {
+        font-size: 0.9em;
+    }
+
+    .cta-section {
+        padding: 30px 0;
+    }
+
+    .cta-section h2 {
+        font-size: 1.8em;
+    }
+
+    .cta-section p {
+        font-size: 0.9em;
+    }
+
+    .order-btn, .view-pricing-btn {
+        padding: 8px 15px;
+        font-size: 0.9em;
+        margin: 5px;
+    }
+}
+

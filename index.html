@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAssist</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div id="navbar-placeholder"></div>
+    </header>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('navbar-placeholder').innerHTML = data;
+                // Load navbar.js after navbar.html content is loaded
+                const script = document.createElement('script');
+                script.src = 'navbar.js';
+                document.body.appendChild(script);
+            });
+    </script>
+
+    <section class="hero-section">
+        <div class="container">
+            <h1>Get Expert Academic <span class="highlight">Help</span></h1>
+            <p class="subtitle">Connect with qualified academic experts for assignments, essays, research papers, and more. Quality work delivered on time, every time.</p>
+            <div class="search-bar">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="expert-search-input" placeholder="What Subject Do you need help with?">
+                    <button class="find-experts-btn" id="find-experts-button">Find Experts</button>
+                </div>
+                
+            </div>
+            <div class="hero-buttons">
+                <button class="order-now-btn">Order Now <i class="fas fa-arrow-right"></i></button>
+                <button class="get-quote-btn">Get Free Quote</button>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">50K+</span>
+                    <span class="stat-label">Happy Students</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">5K+</span>
+                    <span class="stat-label">Expert Writers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">98%</span>
+                    <span class="stat-label">Success Rate</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Support</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <section class="services-section">
+        <div class="container">
+            <h2>Our Services</h2>
+            <p class="section-subtitle">Comprehensive academic writing services for all subjects and levels</p>
+            <div class="service-cards">
+                <div class="service-card">
+                    <div class="icon"><i class="fas fa-pen"></i></div>
+                    <h3>Essay Writing</h3>
+                    <p>Custom essay crafted by experts</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon"><i class="fas fa-clipboard"></i></div>
+                    <h3>Assignment Help</h3>
+                    <p>Comprehensive assignment solutions</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon"><i class="fas fa-book"></i></div>
+                    <h3>Dissertation</h3>
+                    <p>Research-based dissertation writing</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h3>Thesis Writing</h3>
+                    <p>Professional thesis assistance</p>
+                </div>
+            </div>
+            <a href="services.html" class="view-all-services-btn">View All Services <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <section class="why-choose-us-section">
+        <div class="container">
+            <h2>Why Choose EduAssist?</h2>
+            <p class="section-subtitle">We're committed to your academic success</p>
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="icon"><i class="fas fa-file-alt"></i></div>
+                    <h3>Plagiarism Free</h3>
+                    <p>100% original content guaranteed</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon"><i class="fas fa-arrow-right"></i></div>
+                    <h3>On-Time Delivery</h3>
+                    <p>Never miss a deadline</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon"><i class="fas fa-users"></i></div>
+                    <h3>5000+ Experts</h3>
+                    <p>Subject matter specialists</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon"><i class="fas fa-book"></i></div>
+                    <h3>Quality Assured</h3>
+                    <p>Premium quality work</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="what-students-say-section">
+        <div class="container">
+            <h2>What Students Say</h2>
+            <p>Don't just take our word for it</p>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Exceptional service! My essay was delivered on time and exceeded expectations."</p>
+                    <h4>Rijul Dhakal</h4>
+                    <p>Psychology</p>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Exceptional service! My essay was delivered on time and exceeded expectations."</p>
+                    <h4>Rijul Dhakal</h4>
+                    <p>Psychology</p>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>"Exceptional service! My essay was delivered on time and exceeded expectations."</p>
+                    <h4>Rijul Dhakal</h4>
+                    <p>Psychology</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ready-to-get-started-section">
+        <div class="container">
+            <h2>Ready To Get Started?</h2>
+            <p>Join thousands of successful students who trust us with their academics needs</p>
+            <div class="buttons">
+                <button class="btn btn-primary">Place your Order</button>
+                <button class="btn btn-secondary">Talk to an Expert</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        fetch('footer.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('beforeend', data);
+            });
+    </script>
+    <script src="search.js"></script>
+    <div class="whatsapp-float">
+        <a href="https://wa.me/+9779821508997" target="_blank">
+            <div class="whatsapp-icon">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            <span class="whatsapp-text">Order/Chat on WhatsApp</span>
+        </a>
+    </div>
+ </body>
+ </html>

@@ -1,0 +1,121 @@
+.experts-hero {
+    background: #007bff;
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+}
+
+.experts-hero h1 {
+    font-size: 3.5em;
+    margin-bottom: 10px;
+}
+
+.experts-hero p {
+    font-size: 1.3em;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.experts-content {
+    padding: 60px 0;
+    background-color: #f9f9f9;
+}
+
+.experts-content h2 {
+    font-size: 2.5em;
+    color: #333;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.experts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.expert-card {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.expert-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+
+.expert-card h3 {
+    font-size: 1.6em;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.expert-card .expert-qualification {
+    font-size: 1.1em;
+    color: #6c63ff;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.expert-card .expert-bio {
+    font-size: 0.95em;
+    color: #555;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .experts-hero h1 {
+        font-size: 2.8em;
+    }
+
+    .experts-hero p {
+        font-size: 1.1em;
+    }
+
+    .experts-content h2 {
+        font-size: 2em;
+    }
+
+    .experts-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .experts-hero {
+        padding: 70px 0;
+    }
+
+    .experts-hero h1 {
+        font-size: 2.2em;
+    }
+
+    .experts-hero p {
+        font-size: 1em;
+    }
+
+    .experts-content h2 {
+        font-size: 1.8em;
+    }
+
+    .expert-card h3 {
+        font-size: 1.4em;
+    }
+
+    .expert-card .expert-qualification {
+        font-size: 1em;
+    }
+
+    .expert-card .expert-bio {
+        font-size: 0.9em;
+    }
+}

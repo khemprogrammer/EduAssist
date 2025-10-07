@@ -1,0 +1,254 @@
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import pkg from 'pg';
+import bcrypt from 'bcryptjs';
+
+const { Pool } = pkg;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+// PostgreSQL connection pool
+const pool = new Pool({
+    user: 'postgres', // Replace with your PostgreSQL username
+    host: 'localhost',
+    database: 'eduassist_db', // Replace with your database name
+    password: 'root', // Replace with your PostgreSQL password
+    port: 5432,
+});
+
+// Connect to PostgreSQL and create tables if they don't exist
+pool.connect((err, client, release) => {
+    if (err) {
+        return console.error('Error acquiring client', err.stack);
+    }
+    client.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            first_name VARCHAR(255) NOT NULL,
+            last_name VARCHAR(255) NOT NULL,
+            email VARCHAR(255) UNIQUE NOT NULL,
+            mobile_number VARCHAR(20),
+            password VARCHAR(255) NOT NULL,
+            is_superuser BOOLEAN DEFAULT FALSE
+        );
+    `, (err, result) => {
+        release();
+        if (err) {
+            return console.error('Error creating users table', err.stack);
+        }
+        console.log('Users table ensured to exist.');
+
+        client.query(`
+            CREATE TABLE IF NOT EXISTS reviews (
+                id SERIAL PRIMARY KEY,
+                reviewer_name VARCHAR(255) NOT NULL,
+                review_message TEXT NOT NULL,
+                created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+        `, (err, result) => {
+            if (err) {
+                return console.error('Error creating reviews table', err.stack);
+            }
+            console.log('Reviews table ensured to exist.');
+
+            client.query(`
+                CREATE TABLE IF NOT EXISTS contact_messages (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) NOT NULL,
+                    subject VARCHAR(255),
+                    message TEXT NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                );
+            `, (err, result) => {
+                if (err) {
+                    return console.error('Error creating contact_messages table', err.stack);
+                }
+                console.log('Contact messages table ensured to exist.');
+
+                // Start the server after the database connection is established and table is ensured
+                app.listen(PORT, () => {
+                    console.log(`Server is running on http://localhost:${PORT}`);
+                });
+            });
+        });
+    });
+});
+
+// API to submit a review
+app.post('/api/reviews', async (req, res) => {
+    const { reviewerName, reviewMessage } = req.body;
+
+    if (!reviewerName || !reviewMessage) {
+        return res.status(400).json({ message: 'Reviewer name and message are required' });
+    }
+
+    try {
+        const result = await pool.query(
+            'INSERT INTO reviews (reviewer_name, review_message) VALUES ($1, $2) RETURNING id',
+            [reviewerName, reviewMessage]
+        );
+        res.status(201).json({ message: 'Review submitted successfully', reviewId: result.rows[0].id });
+    } catch (error) {
+        console.error('Error submitting review:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API to submit a contact message
+app.post('/api/contact', async (req, res) => {
+    const { name, email, subject, message } = req.body;
+
+    if (!name || !email || !message) {
+        return res.status(400).json({ message: 'Name, email, and message are required' });
+    }
+
+    try {
+        const result = await pool.query(
+            'INSERT INTO contact_messages (name, email, subject, message) VALUES ($1, $2, $3, $4) RETURNING id',
+            [name, email, subject, message]
+        );
+        res.status(201).json({ message: 'Message sent successfully', messageId: result.rows[0].id });
+    } catch (error) {
+        console.error('Error submitting contact message:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// Global error handling for unhandled promise rejections
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+    // Application specific logging, throwing an error, or other logic here
+});
+
+// Global error handling for uncaught exceptions
+process.on('uncaughtException', (error) => {
+    console.error('Uncaught Exception:', error);
+    // Application specific logging, throwing an error, or other logic here
+    process.exit(1); // Exit with a failure code
+});
+
+// API Routes
+
+// Basic test route
+app.get('/', (req, res) => {
+    res.send('Hello World!');
+});
+
+// User registration
+app.post('/api/register', async (req, res) => {
+    const { firstName, lastName, email, mobileNumber, password } = req.body;
+
+    if (!firstName || !lastName || !email || !password) {
+        return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const result = await pool.query(
+            'INSERT INTO users (first_name, last_name, email, mobile_number, password) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+            [firstName, lastName, email, mobileNumber, hashedPassword]
+        );
+        res.status(201).json({ message: 'User registered successfully', userId: result.rows[0].id });
+    } catch (error) {
+        console.error('Error during registration:', error);
+        if (error.code === '23505') { // Unique violation error code
+            return res.status(409).json({ message: 'Email already registered' });
+        }
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// User login
+app.post('/api/login', async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+    }
+
+    try {
+        const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+        const user = result.rows[0];
+
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) {
+            return res.status(401).json({ message: 'Invalid credentials' });
+        }
+
+        res.status(200).json({ message: 'Login successful', user: { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, is_superuser: user.is_superuser } });
+    } catch (error) {
+        console.error('Error during login:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// Get all users (for superuser or admin)
+app.get('/api/users', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT id, first_name, last_name, email, mobile_number, is_superuser FROM users');
+        res.status(200).json(result.rows);
+    } catch (error) {
+        console.error('Error fetching users:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// Create superuser
+app.post('/api/create-superuser', async (req, res) => {
+    console.log('Received request for /api/create-superuser');
+    const { firstName, lastName, email, mobileNumber, password } = req.body;
+
+    if (!firstName || !lastName || !email || !password) {
+        return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const result = await pool.query(
+            'INSERT INTO users (first_name, last_name, email, mobile_number, password, is_superuser) VALUES ($1, $2, $3, $4, $5, TRUE) RETURNING id',
+            [firstName, lastName, email, mobileNumber, hashedPassword]
+        );
+        res.status(201).json({ message: 'Superuser created successfully', userId: result.rows[0].id });
+    } catch (error) {
+        console.error('Error creating superuser:', error);
+        if (error.code === '23505') { // Unique violation error code
+            return res.status(409).json({ message: 'Email already exists' });
+        }
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API to get all reviews
+app.get('/api/reviews', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM reviews ORDER BY created_at DESC');
+        res.status(200).json(result.rows);
+    } catch (error) {
+        console.error('Error fetching reviews:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API to get all contact messages
+app.get('/api/contact', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM contact_messages ORDER BY created_at DESC');
+        res.status(200).json(result.rows);
+    } catch (error) {
+        console.error('Error fetching contact messages:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+app.use(express.static(path.join(__dirname)));
