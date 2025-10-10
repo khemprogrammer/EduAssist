@@ -45,7 +45,7 @@
                             students who have benefited from EduAssist's commitment to excellence.</p>
                     </div>
                     <div class="about-image">
-                        <img src="assets/book-open-icon.svg" alt="About Us Image">
+                        <img src="assets/pexels-andrew-3178818.jpg" alt="About Us Image">
                     </div>
                 </div>
             </div>
@@ -115,6 +115,38 @@
                 document.body.appendChild(script);
             });
             $("footer").load("footer.html");
+
+            // Handle review form submission
+            $('#review-form').on('submit', function(event) {
+                event.preventDefault(); // Prevent default form submission
+
+                const reviewerName = $('#reviewer-name').val();
+                const reviewMessage = $('#review-message').val();
+                const reviewStatusDiv = $('#review-status');
+
+                reviewStatusDiv.empty(); // Clear previous messages
+
+                if (!reviewerName || !reviewMessage) {
+                    reviewStatusDiv.html('<p style="color: red;">Please fill in all fields.</p>');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/api/reviews',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ reviewerName, reviewMessage }),
+                    success: function(response) {
+                        reviewStatusDiv.html('<p style="color: green;">' + response.message + '</p>');
+                        $('#review-form')[0].reset(); // Clear the form
+                    },
+                    error: function(xhr, status, error) {
+                        const errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An unexpected error occurred.';
+                        reviewStatusDiv.html('<p style="color: red;">Error: ' + errorMessage + '</p>');
+                        console.error('Review submission error:', error);
+                    }
+                });
+            });
         });
     </script>
 </body>

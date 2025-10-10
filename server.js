@@ -23,67 +23,79 @@ const pool = new Pool({
 });
 
 // Connect to PostgreSQL and create tables if they don't exist
-pool.connect((err, client, release) => {
-    if (err) {
-        return console.error('Error acquiring client', err.stack);
-    }
-    client.query(`
-        CREATE TABLE IF NOT EXISTS users (
-            id SERIAL PRIMARY KEY,
-            first_name VARCHAR(255) NOT NULL,
-            last_name VARCHAR(255) NOT NULL,
-            email VARCHAR(255) UNIQUE NOT NULL,
-            mobile_number VARCHAR(20),
-            password VARCHAR(255) NOT NULL,
-            is_superuser BOOLEAN DEFAULT FALSE
-        );
-    `, (err, result) => {
-        release();
-        if (err) {
-            return console.error('Error creating users table', err.stack);
-        }
+async function initializeDatabase() {
+    let client;
+    try {
+        client = await pool.connect();
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                first_name VARCHAR(255) NOT NULL,
+                last_name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) UNIQUE NOT NULL,
+                mobile_number VARCHAR(20),
+                password VARCHAR(255) NOT NULL,
+                is_superuser BOOLEAN DEFAULT FALSE
+            );
+        `);
         console.log('Users table ensured to exist.');
 
-        client.query(`
+        await client.query(`
             CREATE TABLE IF NOT EXISTS reviews (
                 id SERIAL PRIMARY KEY,
                 reviewer_name VARCHAR(255) NOT NULL,
                 review_message TEXT NOT NULL,
                 created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
-        `, (err, result) => {
-            if (err) {
-                return console.error('Error creating reviews table', err.stack);
-            }
-            console.log('Reviews table ensured to exist.');
+        `);
+        console.log('Reviews table ensured to exist.');
 
-            client.query(`
-                CREATE TABLE IF NOT EXISTS contact_messages (
-                    id SERIAL PRIMARY KEY,
-                    name VARCHAR(255) NOT NULL,
-                    email VARCHAR(255) NOT NULL,
-                    subject VARCHAR(255),
-                    message TEXT NOT NULL,
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-                );
-            `, (err, result) => {
-                if (err) {
-                    return console.error('Error creating contact_messages table', err.stack);
-                }
-                console.log('Contact messages table ensured to exist.');
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS contact_messages (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                subject VARCHAR(255),
+                message TEXT NOT NULL,
+                created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+        console.log('Contact messages table ensured to exist.');
 
-                // Start the server after the database connection is established and table is ensured
-                app.listen(PORT, () => {
-                    console.log(`Server is running on http://localhost:${PORT}`);
-                });
-            });
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS orders (
+                id SERIAL PRIMARY KEY,
+                deadline VARCHAR(255) NOT NULL,
+                academic_level VARCHAR(255) NOT NULL,
+                subject VARCHAR(255) NOT NULL,
+                project_name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                instructions TEXT NOT NULL,
+                created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+        console.log('Orders table ensured to exist.');
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://localhost:${PORT}`);
         });
-    });
-});
+    } catch (err) {
+        console.error('Error initializing database or starting server:', err.stack);
+        process.exit(1); // Exit if database initialization fails
+    } finally {
+        if (client) {
+            client.release();
+        }
+    }
+}
+
+initializeDatabase();
 
 // API to submit a review
 app.post('/api/reviews', async (req, res) => {
     const { reviewerName, reviewMessage } = req.body;
+
+    console.log('Received review submission:', req.body);
 
     if (!reviewerName || !reviewMessage) {
         return res.status(400).json({ message: 'Reviewer name and message are required' });
@@ -94,6 +106,7 @@ app.post('/api/reviews', async (req, res) => {
             'INSERT INTO reviews (reviewer_name, review_message) VALUES ($1, $2) RETURNING id',
             [reviewerName, reviewMessage]
         );
+        console.log('Review insert result:', result.rows[0]);
         res.status(201).json({ message: 'Review submitted successfully', reviewId: result.rows[0].id });
     } catch (error) {
         console.error('Error submitting review:', error);
@@ -118,6 +131,34 @@ app.post('/api/contact', async (req, res) => {
     } catch (error) {
         console.error('Error submitting contact message:', error);
         res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API to submit an order
+app.post('/api/submit-order', async (req, res) => {
+    const { deadline, academicLevel, subject, projectName, email, instructions } = req.body;
+
+    if (!deadline || !academicLevel || !subject || !projectName || !email || !instructions) {
+        return res.status(400).json({ message: 'All order fields are required' });
+    }
+
+    let client;
+    try {
+        console.log('Received order submission:', req.body);
+        client = await pool.connect();
+        const result = await client.query(
+            'INSERT INTO orders(deadline, academic_level, subject, project_name, email, instructions) VALUES($1, $2, $3, $4, $5, $6) RETURNING *;',
+            [deadline, academicLevel, subject, projectName, email, instructions]
+        );
+        console.log('Order insert result:', result.rows[0]);
+        res.status(201).json({ message: 'Order submitted successfully', order: result.rows[0] });
+    } catch (err) {
+        console.error('Error submitting order:', err.stack);
+        res.status(500).json({ error: 'Internal Server Error' });
+    } finally {
+        if (client) {
+            client.release();
+        }
     }
 });
 
@@ -248,6 +289,23 @@ app.get('/api/contact', async (req, res) => {
     } catch (error) {
         console.error('Error fetching contact messages:', error);
         res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API to get all orders
+app.get('/api/orders', async (req, res) => {
+    let client;
+    try {
+        client = await pool.connect();
+        const result = await client.query('SELECT * FROM orders ORDER BY created_at DESC');
+        res.status(200).json(result.rows);
+    } catch (err) {
+        console.error('Error fetching orders:', err.stack);
+        res.status(500).json({ error: 'Internal Server Error' });
+    } finally {
+        if (client) {
+            client.release();
+        }
     }
 });
 

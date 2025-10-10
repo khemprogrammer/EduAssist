@@ -45,6 +45,13 @@
                 <!-- Contact messages will be loaded here -->
             </div>
         </div>
+
+        <div class="order-messages-section">
+            <h2>Order Messages</h2>
+            <div class="order-messages-container" id="order-messages-container">
+                <!-- Order messages will be loaded here -->
+            </div>
+        </div>
     </div>
 
     <!-- Footer Placeholder -->
@@ -165,9 +172,49 @@
             }
         }
 
+        // Fetch order data
+        async function fetchOrderData() {
+            console.log('Attempting to fetch order data...');
+            try {
+                const response = await fetch('/api/orders'); // Placeholder API endpoint
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const orders = await response.json();
+                console.log('Fetched orders:', orders);
+                const ordersContainer = document.getElementById('order-messages-container');
+                ordersContainer.innerHTML = ''; // Clear existing data
+
+                if (orders.length === 0) {
+                    ordersContainer.innerHTML = '<p>No orders yet.</p>';
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const orderCard = document.createElement('div');
+                    orderCard.classList.add('order-card');
+                    orderCard.innerHTML = `
+                        <h3>Order ID: ${order.id || 'N/A'}</h3>
+                        <p><strong>Project Name:</strong> ${order.project_name || 'N/A'}</p>
+                        <p><strong>Subject:</strong> ${order.subject || 'N/A'}</p>
+                        <p><strong>Academic Level:</strong> ${order.academic_level || 'N/A'}</p>
+                        <p><strong>Deadline:</strong> ${order.deadline || 'N/A'}</p>
+                        <p><strong>Email:</strong> ${order.email || 'N/A'}</p>
+                        <p><strong>Instructions:</strong> ${order.instructions || 'N/A'}</p>
+                        <span>Received: ${order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}</span>
+                    `;
+                    ordersContainer.appendChild(orderCard);
+                });
+            } catch (error) {
+                console.error('Error fetching order data:', error);
+                // Optionally display an error message to the user
+            }
+        }
+
         fetchUserData();
         fetchReviews();
         fetchContactMessages();
+        fetchOrderData(); // Call the new function
     </script>
 </body>
 </html>
