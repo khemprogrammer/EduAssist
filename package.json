@@ -1,12 +1,15 @@
 {
   "name": "eduassist",
-  "version": "1.0.0",
-  "description": "",
+  "version": "2.0.0",
+  "description": "EduAssist 2.0 Node/Express + PostgreSQL app",
   "main": "server.js",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +17,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "express": "^5.1.0",
+    "multer": "^2.0.2",
     "pg": "^8.16.3"
   }
 }

@@ -33,15 +33,6 @@ if (isSuperuser === 'true') {
     }
 }
 
-// Dynamically load navbar.css
-fetch('navbar.css')
-    .then(response => response.text())
-    .then(cssData => {
-        const style = document.createElement('style');
-        style.innerHTML = cssData;
-        document.head.appendChild(style);
-    });
-
 if (logoutButton) {
     logoutButton.addEventListener('click', () => {
         localStorage.removeItem('isSuperuser');

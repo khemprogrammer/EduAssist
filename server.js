@@ -3,6 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import pkg from 'pg';
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import multer from 'multer';
 
 const { Pool } = pkg;
 const __filename = fileURLToPath(import.meta.url);
@@ -12,6 +14,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // PostgreSQL connection pool
 const pool = new Pool({
@@ -76,12 +79,31 @@ async function initializeDatabase() {
         `);
         console.log('Orders table ensured to exist.');
 
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS samples (
+                id SERIAL PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                subject VARCHAR(255),
+                level VARCHAR(255),
+                description TEXT,
+                file_path VARCHAR(1024) NOT NULL,
+                file_name VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+        console.log('Samples table ensured to exist.');
+
+        const uploadDir = path.join(__dirname, 'uploads', 'samples');
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+
         app.listen(PORT, () => {
             console.log(`Server is running on http://localhost:${PORT}`);
         });
     } catch (err) {
         console.error('Error initializing database or starting server:', err.stack);
-        process.exit(1); // Exit if database initialization fails
+        process.exit(1);
     } finally {
         if (client) {
             client.release();
@@ -90,6 +112,17 @@ async function initializeDatabase() {
 }
 
 initializeDatabase();
+
+const samplesUploadDir = path.join(__dirname, 'uploads', 'samples');
+const storage = multer.diskStorage({
+    destination: samplesUploadDir,
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname);
+        const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+        cb(null, `${Date.now()}_${base}${ext}`);
+    }
+});
+const upload = multer({ storage });
 
 // API to submit a review
 app.post('/api/reviews', async (req, res) => {
@@ -162,6 +195,64 @@ app.post('/api/submit-order', async (req, res) => {
     }
 });
 
+app.post('/api/samples', upload.single('file'), async (req, res) => {
+    try {
+        const isSuper = req.headers['x-is-superuser'];
+        if (isSuper !== 'true') {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+        const { title, subject, level, description } = req.body;
+        if (!title || !req.file) {
+            return res.status(400).json({ message: 'Title and file are required' });
+        }
+        const relPath = path.join('uploads', 'samples', req.file.filename);
+        const result = await pool.query(
+            'INSERT INTO samples (title, subject, level, description, file_path, file_name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+            [title, subject || null, level || null, description || null, relPath, req.file.originalname]
+        );
+        res.status(201).json({ id: result.rows[0].id, message: 'Sample uploaded' });
+    } catch (error) {
+        console.error('Error uploading sample:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+app.get('/api/samples', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT id, title, subject, level, description, file_path, created_at FROM samples ORDER BY created_at DESC');
+        const rows = result.rows.map(r => ({
+            id: r.id,
+            title: r.title,
+            subject: r.subject,
+            level: r.level,
+            description: r.description,
+            file_url: `/${r.file_path.replace(/\\/g, '/')}`,
+            download_url: `/api/samples/${r.id}/download`,
+            created_at: r.created_at
+        }));
+        res.status(200).json(rows);
+    } catch (error) {
+        console.error('Error fetching samples:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+app.get('/api/samples/:id/download', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const result = await pool.query('SELECT file_path, file_name FROM samples WHERE id = $1', [id]);
+        const row = result.rows[0];
+        if (!row) {
+            return res.status(404).json({ message: 'Not found' });
+        }
+        const abs = path.join(__dirname, row.file_path);
+        res.download(abs, row.file_name);
+    } catch (error) {
+        console.error('Error downloading sample:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
 // Global error handling for unhandled promise rejections
 process.on('unhandledRejection', (reason, promise) => {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason);
@@ -179,7 +270,7 @@ process.on('uncaughtException', (error) => {
 
 // Basic test route
 app.get('/', (req, res) => {
-    res.send('Hello World!');
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // User registration
