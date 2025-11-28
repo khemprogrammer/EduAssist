@@ -1,0 +1,13 @@
+/* Copied from root order.css for public */
+.order-form-section{ padding:60px 0; background-color:#f9f9f9 }
+.order-form-section .container{ max-width:800px; margin:0 auto; background-color:#ffffff; padding:40px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1) }
+.order-form-section h1{ font-size:2.8em; color:#333; text-align:center; margin-bottom:15px; font-weight:700 }
+.order-form-section .subtitle{ font-size:1.2em; color:#666; text-align:center; margin-bottom:40px }
+.order-form .form-group{ margin-bottom:25px }
+.order-form label{ display:block; font-size:1.1em; color:#333; margin-bottom:8px; font-weight:600 }
+.order-form input[type="text"], .order-form input[type="email"], .order-form input[type="date"], .order-form select, .order-form textarea{ width:100%; padding:12px 15px; border:1px solid #ddd; border-radius:8px; font-size:1em; color:#555; box-sizing:border-box; transition:border-color 0.3s ease }
+.order-form input[type="text"]:focus, .order-form input[type="email"]:focus, .order-form input[type="date"]:focus, .order-form select:focus, .order-form textarea:focus{ border-color:#007bff; outline:none }
+.order-form textarea{ resize:vertical; min-height:100px }
+.order-form .submit-order-btn{ display:block; width:100%; padding:15px 20px; background-color:#007bff; color:#fff; border:none; border-radius:8px; font-size:1.2em; font-weight:600; cursor:pointer; transition: background-color 0.3s ease, transform 0.2s ease }
+.order-form .submit-order-btn:hover{ background-color:#0056b3; transform: translateY(-2px) }
+@media (max-width:768px){ .order-form-section .container{ padding:25px } .order-form-section h1{ font-size:2em } .order-form-section .subtitle{ font-size:1em; margin-bottom:30px } .order-form label{ font-size:1em } .order-form input, .order-form select, .order-form textarea{ padding:10px 12px; font-size:0.95em } .order-form .submit-order-btn{ padding:12px 15px; font-size:1em } }
